@@ -1,15 +1,16 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
-export default function Footer({ setPage }) {
+export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="footer-top">
-        <button
+        <Link
           className="wordmark footer-wordmark"
-          onClick={() => setPage("home")}
+          to="/"
         >
           studio<span>lotus</span>
-        </button>
+        </Link>
         <p>For the days that make up a life.</p>
         <button
           className="footer-back"
@@ -21,7 +22,7 @@ export default function Footer({ setPage }) {
       <div className="footer-bottom">
         <span>© 2025 Studio Lotus</span>
         <span>Made thoughtfully, worn often.</span>
-        <button onClick={() => setPage("admin")}>Store admin</button>
+        <Link to="/admin">Store admin</Link>
       </div>
     </footer>
   );

@@ -1,4 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 import AdminPage from "./components/AdminPage";
 import BagDrawer from "./components/BagDrawer";
 import Footer from "./components/Footer";
@@ -6,36 +14,42 @@ import Header from "./components/Header";
 import HomePage from "./components/HomePage";
 import ProductPage from "./components/ProductPage";
 import ShopPage from "./components/ShopPage";
-import { readProducts } from "./utils/products";
+import useProducts from "./hooks/useProducts";
 
-export default function App() {
-  const [products, setProducts] = useState(readProducts);
-  const [page, setPage] = useState("home");
-  const [selectedProduct, setSelectedProduct] = useState(null);
+function ProductRoute({ products, isLoading, onAdd }) {
+  const { productId } = useParams();
+  const navigate = useNavigate();
+  const product = products.find((item) => String(item.id) === productId);
+
+  if (isLoading) {
+    return <main className="loading-message" role="status">Loading product…</main>;
+  }
+  if (!product) return <Navigate to="/shop" replace />;
+  return (
+    <ProductPage
+      product={product}
+      onBack={() => navigate("/shop")}
+      onAdd={onAdd}
+    />
+  );
+}
+
+function Storefront() {
+  const {
+    products,
+    isLoading,
+    error,
+    reload,
+    createProduct,
+    updateProduct,
+    removeProduct,
+  } = useProducts();
   const [bag, setBag] = useState([]);
   const [bagOpen, setBagOpen] = useState(false);
-  const [storageError, setStorageError] = useState("");
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("studiolotus-products", JSON.stringify(products));
-      setStorageError("");
-    } catch {
-      setStorageError(
-        "Changes could not be saved in this browser. Your catalog will reset when you leave.",
-      );
-    }
-  }, [products]);
-
-  function navigate(nextPage) {
-    setPage(nextPage);
-    if (nextPage !== "product") setSelectedProduct(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  const navigate = useNavigate();
 
   function openProduct(product) {
-    setSelectedProduct(product);
-    setPage("product");
+    navigate(`/products/${encodeURIComponent(product.id)}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -66,60 +80,68 @@ export default function App() {
     );
   }
 
-  function saveProduct(product) {
-    setProducts((current) => {
-      const exists = current.some((item) => item.id === product.id);
-      return exists
-        ? current.map((item) => (item.id === product.id ? product : item))
-        : [product, ...current];
-    });
-  }
-
-  function deleteProduct(id) {
-    setProducts((current) => current.filter((product) => product.id !== id));
-  }
-
   const bagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <>
-      <Header
-        page={page}
-        setPage={navigate}
-        bagCount={bagCount}
-        onBag={() => setBagOpen(true)}
-      />
-      {storageError && (
-        <div className="storage-warning" role="status">
-          {storageError}
+      <Header bagCount={bagCount} onBag={() => setBagOpen(true)} />
+      {error && (
+        <div className="storage-warning" role="alert">
+          Could not load the collection. {error}{" "}
+          <button onClick={() => reload()}>Try again</button>
         </div>
       )}
-      {page === "home" && (
-        <HomePage
-          products={products}
-          onShop={() => navigate("shop")}
-          onOpen={openProduct}
-          onAdd={addToBag}
+      {isLoading && (
+        <div className="loading-message" role="status">
+          Loading the collection…
+        </div>
+      )}
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <HomePage
+              products={products}
+              onShop={() => navigate("/shop")}
+              onOpen={openProduct}
+              onAdd={addToBag}
+            />
+          }
         />
-      )}
-      {page === "shop" && (
-        <ShopPage products={products} onOpen={openProduct} onAdd={addToBag} />
-      )}
-      {page === "product" && (
-        <ProductPage
-          product={selectedProduct}
-          onBack={() => navigate("shop")}
-          onAdd={addToBag}
+        <Route
+          path="/shop"
+          element={
+            <ShopPage
+              products={products}
+              onOpen={openProduct}
+              onAdd={addToBag}
+            />
+          }
         />
-      )}
-      {page === "admin" && (
-        <AdminPage
-          products={products}
-          onSave={saveProduct}
-          onDelete={deleteProduct}
+        <Route
+          path="/products/:productId"
+          element={
+            <ProductRoute
+              products={products}
+              isLoading={isLoading}
+              onAdd={addToBag}
+            />
+          }
         />
-      )}
-      <Footer setPage={navigate} />
+        <Route
+          path="/admin"
+          element={
+            <AdminPage
+              products={products}
+              onCreate={createProduct}
+              onUpdate={updateProduct}
+              onDelete={removeProduct}
+            />
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <Footer />
       {bagOpen && (
         <BagDrawer
           items={bag}
@@ -133,5 +155,13 @@ export default function App() {
         />
       )}
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Storefront />
+    </BrowserRouter>
   );
 }

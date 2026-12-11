@@ -18,10 +18,10 @@ button, input, select, textarea { font: inherit; }
 button { color: inherit; cursor: pointer; }
 img { display: block; width: 100%; filter: grayscale(1); }
 .site-header { height: 84px; padding: 0 6.4%; display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: center; border-bottom: 1px solid var(--line); background: var(--paper); }
-.wordmark { padding: 0; border: 0; background: none; text-align: left; font-family: var(--serif); font-size: 26px; letter-spacing: -.08em; }
+.wordmark { padding: 0; border: 0; background: none; color: var(--ink); text-align: left; text-decoration: none; font-family: var(--serif); font-size: 26px; letter-spacing: -.08em; }
 .wordmark span { font-style: italic; font-weight: 400; }
 .main-nav { display: flex; align-items: center; justify-content: center; gap: clamp(30px, 6vw, 82px); height: 100%; }
-.nav-link { position: relative; height: 100%; padding: 0 2px; border: 0; background: none; color: var(--muted); font-size: 12px; letter-spacing: .035em; text-transform: uppercase; }
+.nav-link { position: relative; height: 100%; padding: 0 2px; border: 0; background: none; color: var(--muted); text-decoration: none; font-size: 12px; letter-spacing: .035em; text-transform: uppercase; }
 .nav-link::after { position: absolute; content: ""; height: 1px; bottom: 23px; left: 0; right: 100%; background: var(--accent); transition: right .2s ease; }
 .nav-link:hover::after, .nav-link.active::after { right: 0; }
 .nav-link.active { color: var(--ink); }
@@ -73,7 +73,7 @@ h1 em, h2 em { font-weight: 400; }
 .footer-top { padding-bottom: 32px; border-bottom: 1px solid rgba(255,255,255,.2); }
 .footer-wordmark { color: #f2f1f0; }
 .footer-top p { color: #d0cecd; font-family: var(--serif); font-size: 17px; font-style: italic; }
-.footer-back, .footer-bottom button { padding: 7px 0; border: 0; background: none; color: inherit; font-size: 10px; }
+.footer-back, .footer-bottom button, .footer-bottom a { padding: 7px 0; border: 0; background: none; color: inherit; text-decoration: none; font-size: 10px; }
 .footer-bottom { padding-top: 18px; color: #c2c0bf; font-size: 9px; letter-spacing: .04em; }
 
 .shop-page { min-height: 75vh; padding: 0 8.3% 100px; }

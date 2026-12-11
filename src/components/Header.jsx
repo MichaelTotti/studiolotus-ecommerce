@@ -1,34 +1,30 @@
 import React from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
-export default function Header({ page, setPage, bagCount, onBag }) {
+export default function Header({ bagCount, onBag }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+
   return (
     <header className="site-header">
-      <button
-        className="wordmark"
-        onClick={() => setPage("home")}
-        aria-label="Studio Lotus home"
-      >
+      <Link className="wordmark" to="/" aria-label="Studio Lotus home">
         studio<span>lotus</span>
-      </button>
+      </Link>
       <nav className="main-nav" aria-label="Main navigation">
-        <button
-          className={page === "home" ? "nav-link active" : "nav-link"}
-          onClick={() => setPage("home")}
-        >
+        <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}>
           Home
-        </button>
-        <button
-          className={page === "shop" || page === "product" ? "nav-link active" : "nav-link"}
-          onClick={() => setPage("shop")}
+        </NavLink>
+        <NavLink
+          to="/shop"
+          className={() =>
+            `nav-link ${pathname.startsWith("/shop") || pathname.startsWith("/products/") ? "active" : ""}`
+          }
         >
           Shop
-        </button>
-        <button
-          className={page === "admin" ? "nav-link active" : "nav-link"}
-          onClick={() => setPage("admin")}
-        >
+        </NavLink>
+        <NavLink to="/admin" className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}>
           Admin portal
-        </button>
+        </NavLink>
       </nav>
       <div className="header-actions">
         <button
@@ -40,7 +36,7 @@ export default function Header({ page, setPage, bagCount, onBag }) {
         </button>
         <button
           className="mobile-menu"
-          onClick={() => setPage("shop")}
+          onClick={() => navigate("/shop")}
           aria-label="Go to shop"
         >
           Shop

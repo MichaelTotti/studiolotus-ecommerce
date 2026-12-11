@@ -13,10 +13,11 @@ const emptyForm = {
   color: "",
 };
 
-export default function AdminPage({ products, onSave, onDelete }) {
+export default function AdminPage({ products, onCreate, onUpdate, onDelete }) {
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [notice, setNotice] = useState("");
+  const [noticeIsError, setNoticeIsError] = useState(false);
 
   function updateField(event) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -26,10 +27,11 @@ export default function AdminPage({ products, onSave, onDelete }) {
     setForm({ ...emptyForm, ...product, price: String(product.price) });
     setEditingId(product.id);
     setNotice("");
+    setNoticeIsError(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function submitForm(event) {
+  async function submitForm(event) {
     event.preventDefault();
     const product = {
       ...form,
@@ -39,14 +41,37 @@ export default function AdminPage({ products, onSave, onDelete }) {
         form.image.trim() ||
         "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85",
     };
-    onSave(product);
-    setForm(emptyForm);
-    setEditingId(null);
-    setNotice(
-      editingId
-        ? "Your changes have been saved."
-        : "Your new piece is now in the collection.",
-    );
+    try {
+      if (editingId) {
+        await onUpdate(product);
+      } else {
+        await onCreate(product);
+      }
+      setForm(emptyForm);
+      setEditingId(null);
+      setNotice(
+        editingId
+          ? "Your changes have been saved."
+          : "Your new piece is now in the collection.",
+      );
+      setNoticeIsError(false);
+    } catch (saveError) {
+      setNotice(`Could not save this piece. ${saveError.message}`);
+      setNoticeIsError(true);
+    }
+  }
+
+  async function removeFromCollection(id) {
+    try {
+      await onDelete(id);
+      if (editingId === id) {
+        setEditingId(null);
+        setForm(emptyForm);
+      }
+    } catch (deleteError) {
+      setNotice(`Could not remove this piece. ${deleteError.message}`);
+      setNoticeIsError(true);
+    }
   }
 
   return (
@@ -69,7 +94,11 @@ export default function AdminPage({ products, onSave, onDelete }) {
             </div>
           </div>
           {notice && (
-            <p className="form-notice" role="status">
+            <p
+              className="form-notice"
+              role={noticeIsError ? "alert" : "status"}
+              data-error={noticeIsError}
+            >
               {notice}
             </p>
           )}
@@ -195,13 +224,7 @@ export default function AdminPage({ products, onSave, onDelete }) {
                 </button>
                 <button
                   className="delete-product"
-                  onClick={() => {
-                    onDelete(product.id);
-                    if (editingId === product.id) {
-                      setEditingId(null);
-                      setForm(emptyForm);
-                    }
-                  }}
+                  onClick={() => removeFromCollection(product.id)}
                   aria-label={`Remove ${product.name}`}
                 >
                   ×
